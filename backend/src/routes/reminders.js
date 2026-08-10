@@ -1,7 +1,7 @@
 const express = require("express");
 const { client } = require("../db");
 const { getUpcomingPeriodDate, getDaysRemaining } = require("../predictions");
-const { sendEmail } = require("../notifications/email");
+const { sendEmail, buildUserEmail, buildGuardianEmail } = require("../notifications/email");
 const { sendTelegramMessage } = require("../notifications/telegram");
 
 const router = express.Router();
@@ -57,26 +57,27 @@ router.get("/check-reminders", async (req, res) => {
     const dayPhrase =
       daysRemaining === 0 ? "today" : daysRemaining === 1 ? "tomorrow" : `in ${daysRemaining} days`;
 
-    const userSubject = "Period Reminder";
-    const userText = `Your predicted period is ${dayPhrase} (${upcoming}). Please stay prepared.`;
-
-    const guardianSubject = "Period Reminder (Guardian Notice)";
-    const guardianText = `Reminder: The predicted period is ${dayPhrase} (${upcoming}).`;
+    const userEmail = buildUserEmail({ upcoming, dayPhrase, daysRemaining });
+    const guardianEmail = buildGuardianEmail({ upcoming, dayPhrase, daysRemaining });
 
     await sendAndLog("email", settings.user_email, () =>
-      sendEmail({ to: settings.user_email, subject: userSubject, text: userText })
+      sendEmail({ to: settings.user_email, subject: userEmail.subject, text: userEmail.text, html: userEmail.html })
     );
 
     await sendAndLog("email", settings.guardian_email, () =>
-      sendEmail({ to: settings.guardian_email, subject: guardianSubject, text: guardianText })
+      sendEmail({ to: settings.guardian_email, subject: guardianEmail.subject, text: guardianEmail.text, html: guardianEmail.html })
     );
 
+    const userTelegramText = `🌸 Hi Anushka!\n\nYour next period is predicted to start ${dayPhrase} (${upcoming}). Here are a few gentle reminders:\n\n• Keep pads/tampons/cup handy\n• Drink water and rest well\n• Track symptoms in the app\n\nTake care 💗`;
+
+    const guardianTelegramText = `🌸 Hi Kittu!\n\nThis is a gentle heads-up from Period Reminder. Anushka's predicted period is ${dayPhrase} (${upcoming}).\n\nA little support can go a long way — maybe check in or make sure essentials are available.\n\nThank you for being there 💗`;
+
     await sendAndLog("telegram", settings.user_chat_id, () =>
-      sendTelegramMessage({ chatId: settings.user_chat_id, text: userText })
+      sendTelegramMessage({ chatId: settings.user_chat_id, text: userTelegramText })
     );
 
     await sendAndLog("telegram", settings.guardian_chat_id, () =>
-      sendTelegramMessage({ chatId: settings.guardian_chat_id, text: guardianText })
+      sendTelegramMessage({ chatId: settings.guardian_chat_id, text: guardianTelegramText })
     );
 
     res.json({
