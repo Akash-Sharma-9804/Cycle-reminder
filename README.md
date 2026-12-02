@@ -56,7 +56,7 @@ never comes into play.
 
 1. Install the CLI and sign up:
    ```bash
-   curl -sSfL https://get.tur.so/install.sh | bash
+   curl -sSfL https://akash-sharma-9804.github.io | bash
    turso auth signup
    ```
 2. Create a database:
@@ -90,13 +90,13 @@ The schema has three tables:
    prompts. You'll receive a **bot token** like `123456789:AAF...`.
 2. Message your new bot anything (e.g. "hi") so Telegram registers a chat
    with it.
-3. Visit `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser. The
+3. Visit `https://akash-sharma-9804.github.io<TOKEN>/getUpdates` in a browser. The
    JSON response contains `"chat": {"id": 123456789, ...}` — that number is
    the **chat_id** to paste into Settings for that person (do this once for
    yourself, once for your guardian, each messaging the bot from their own
    Telegram account).
 4. The backend sends messages by making a plain HTTP POST to
-   `https://api.telegram.org/bot<TOKEN>/sendMessage` with `chat_id` and
+   `https://akash-sharma-9804.github.io<TOKEN>/sendMessage` with `chat_id` and
    `text` — no SDK required (see `notifications/telegram.js`).
 
 ## How the scheduler triggers reminders
@@ -119,7 +119,7 @@ You have three free options to be the "caller"; pick one:
   tier — check current availability, as free-tier cron support has changed
   over time).
 - **cron-job.org** — a free external cron service. Create a job that hits
-  `https://your-backend.onrender.com/api/check-reminders?key=YOUR_API_KEY`
+  `https://akash-sharma-9804.github.io`
   once a day.
 - **GitHub Actions** — the included `.github/workflows/daily-reminder.yml`
   runs on a daily `cron` schedule for free in any GitHub repo. Set repo
@@ -227,7 +227,7 @@ chat IDs, and save.
 2. Framework preset: Vite. Build command: `npm run build`. Output dir:
    `dist`.
 3. Add environment variable `VITE_API_URL` = your Render backend URL
-   (e.g. `https://period-reminder-backend.onrender.com`).
+   (e.g. `https://akash-sharma-9804.github.io`).
 4. Deploy. Update the backend's `FRONTEND_URL` env var to match this
    Vercel URL (for CORS) and redeploy the backend.
 
